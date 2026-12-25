@@ -3,261 +3,228 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ПМ.03 — Вопросы и практика</title>
+<title>ПМ.03 — Быстрая подстановка</title>
 <style>
-  body { font-family: Arial, sans-serif; max-width: 920px; margin: 24px auto; padding: 0 16px; color: #111; background: #fff; line-height: 1.55; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-  .tab { padding: 8px 14px; border: 1px solid #bbb; background: #f7f7f7; cursor: pointer; font-size: 14px; }
+  body { font-family: Arial, sans-serif; max-width: 940px; margin: 20px auto; padding: 0 14px; color: #111; background: #fff; line-height: 1.5; }
+  .bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-bottom: 12px; padding: 12px; border: 1px solid #ccc; background: #f8f8f8; }
+  .bar input { padding: 8px; border: 1px solid #aaa; font-size: 14px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tab { padding: 8px 12px; border: 1px solid #bbb; background: #f2f2f2; cursor: pointer; }
   .tab.active { background: #111; color: #fff; border-color: #111; }
-  input { width: 100%; padding: 9px 12px; margin-bottom: 18px; border: 1px solid #bbb; font-size: 15px; box-sizing: border-box; }
-  .q { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #e5e5e5; }
-  .num { font-weight: bold; font-size: 15px; }
-  .ans { color: #222; margin-top: 6px; }
-  .card { border: 1px solid #ddd; padding: 14px; margin-bottom: 18px; background: #fafafa; }
-  .card-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; align-items: center; margin-bottom: 10px; }
-  .btn { padding: 6px 11px; border: 1px solid #333; background: #fff; cursor: pointer; font-size: 13px; }
+  .card { border: 1px solid #ddd; padding: 12px; margin-bottom: 14px; background: #fafafa; }
+  .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
+  .btn { padding: 6px 10px; border: 1px solid #333; background: #fff; cursor: pointer; font-size: 13px; }
   .btn:hover { background: #111; color: #fff; }
+  pre { white-space: pre-wrap; font-family: "Times New Roman", serif; font-size: 14px; background: #fff; border: 1px solid #e2e2e2; padding: 10px; margin: 0; }
   table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; }
   th, td { border: 1px solid #ccc; padding: 6px 8px; text-align: left; }
-  th { background: #f0f0f0; }
-  pre { white-space: pre-wrap; font-family: "Times New Roman", serif; font-size: 14px; background: #fff; border: 1px solid #e2e2e2; padding: 12px; margin: 0; }
+  th { background: #efefef; }
+  .q { padding: 10px 0; border-bottom: 1px solid #eee; }
   .hidden { display: none; }
 </style>
 </head>
 <body>
 
+<div class="bar">
+  <input id="pItem" value="пеналы, линейки и карандаши" placeholder="Товары" oninput="syncAll()">
+  <input id="pPrice" value="150" type="number" placeholder="Цена, руб." oninput="syncAll()">
+  <input id="pDisc" value="10" type="number" placeholder="Скидка, %" oninput="syncAll()">
+  <input id="pCity" value="Екатеринбург" placeholder="Город / точка" oninput="syncAll()">
+</div>
+
 <div class="tabs">
-  <button class="tab active" id="t-q" onclick="switchTab('q')">Вопросы (1–35)</button>
-  <button class="tab" id="t-p" onclick="switchTab('p')">Практика А4 / RTF &amp; XLS</button>
+  <button class="tab active" id="tab-p" onclick="setTab('p')">Листы и таблицы</button>
+  <button class="tab" id="tab-q" onclick="setTab('q')">Вопросы 1–35</button>
 </div>
 
-<input id="s" type="text" placeholder="Поиск по вопросам, терминам или заданиям..." oninput="runFilter()">
-
-<div id="view-q"></div>
-
-<div id="view-p" class="hidden">
+<div id="sec-p">
   <div class="card">
-    <div class="card-head">
-      <strong>Задание 1. Клиентская база (таблица, 10 позиций)</strong>
+    <div class="head">
+      <strong>Лист 1 — Клиентская база (10 позиций)</strong>
       <div>
-        <button class="btn" onclick="copyTable()">Копировать таблицу</button>
-        <button class="btn" onclick="dlXls('Задание_1_Клиентская_база.xls')">Скачать .xls (Excel/Calc)</button>
+        <button class="btn" onclick="copyTbl()">Копировать</button>
+        <button class="btn" onclick="dlXls()">Скачать .xls</button>
       </div>
     </div>
-    <table id="tbl-clients">
-      <thead>
-        <tr><th>№</th><th>ФИО клиента</th><th>Телефон</th><th>E-mail</th><th>Сумма покупки, руб.</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>1</td><td>Смирнов Алексей Викторович</td><td>+7 (912) 345-67-89</td><td>smirnov.av@mail.ru</td><td>14500</td></tr>
-        <tr><td>2</td><td>Орлова Елена Сергеевна</td><td>+7 (922) 456-78-90</td><td>orlova.es@yandex.ru</td><td>8900</td></tr>
-        <tr><td>3</td><td>Волков Дмитрий Игоревич</td><td>+7 (908) 567-89-01</td><td>volkov.di@gmail.com</td><td>23400</td></tr>
-        <tr><td>4</td><td>Морозова Анна Павловна</td><td>+7 (950) 678-90-12</td><td>morozova.ap@mail.ru</td><td>11200</td></tr>
-        <tr><td>5</td><td>Лебедев Сергей Николаевич</td><td>+7 (961) 789-01-23</td><td>lebedev.sn@yandex.ru</td><td>19800</td></tr>
-        <tr><td>6</td><td>Соколова Мария Олеговна</td><td>+7 (982) 890-12-34</td><td>sokolova.mo@gmail.com</td><td>6700</td></tr>
-        <tr><td>7</td><td>Новиков Павел Андреевич</td><td>+7 (904) 901-23-45</td><td>novikov.pa@mail.ru</td><td>31500</td></tr>
-        <tr><td>8</td><td>Фёдорова Ольга Дмитриевна</td><td>+7 (919) 012-34-56</td><td>fedorova.od@yandex.ru</td><td>12600</td></tr>
-        <tr><td>9</td><td>Кузнецов Артём Валерьевич</td><td>+7 (932) 123-45-67</td><td>kuznetsov.av@gmail.com</td><td>17400</td></tr>
-        <tr><td>10</td><td>Павлова Дарья Сергеевна</td><td>+7 (952) 234-56-78</td><td>pavlova.ds@mail.ru</td><td>9500</td></tr>
-      </tbody>
-    </table>
+    <table id="tbl"></table>
   </div>
 
   <div class="card">
-    <div class="card-head">
-      <strong>Задание 2. Коммерческое предложение (А4)</strong>
+    <div class="head">
+      <strong>Лист 2 — Коммерческое предложение (А4)</strong>
       <div>
-        <button class="btn" onclick="copyText('d2')">Копировать</button>
-        <button class="btn" onclick="dlRtf('Задание_2_КП.rtf', 'd2')">Скачать .rtf (А4)</button>
+        <button class="btn" onclick="copyEl('t-kp')">Копировать</button>
+        <button class="btn" onclick="dlRtf('KP_A4.rtf', 't-kp')">Скачать .rtf</button>
       </div>
     </div>
-    <pre id="d2">КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ
-
-Заголовок: [Наименование товара из билета] — поставка с гарантией качества и прозрачными условиями.
-
-Лид: Закрывает базовые задачи покупателя — снижает закупочные издержки, ускоряет оборачиваемость ассортимента и обеспечивает стабильное наличие позиций.
-
-Цена: [сумма из приложения] руб. за ед. (от 10 шт. — скидка 5%). Включены проверка комплектности, упаковка и сопровождение сделки.
-
-CTA: Для фиксации цены и резерва партии позвоните по телефону +7 (XXX) XXX-XX-XX или подтвердите заказ до [дата].</pre>
+    <pre id="t-kp"></pre>
   </div>
 
   <div class="card">
-    <div class="card-head">
-      <strong>Задание 3. Диалог телефонного разговора (А4)</strong>
+    <div class="head">
+      <strong>Лист 3 — Диалог по телефону (А4)</strong>
       <div>
-        <button class="btn" onclick="copyText('d3')">Копировать</button>
-        <button class="btn" onclick="dlRtf('Задание_3_Диалог.rtf', 'd3')">Скачать .rtf (А4)</button>
+        <button class="btn" onclick="copyEl('t-dlg')">Копировать</button>
+        <button class="btn" onclick="dlRtf('Dialog_A4.rtf', 't-dlg')">Скачать .rtf</button>
       </div>
     </div>
-    <pre id="d3">ДИАЛОГ ТЕЛЕФОННОГО РАЗГОВОРА
-
-1. Приветствие:
-Менеджер: Добрый день! [Имя], компания [Название]. Удобно пару минут по предложению [товар из билета]?
-Клиент: Да, слушаю.
-
-2. Выявление потребностей:
-Менеджер: Какие объёмы, сроки поставки и требования к цене сейчас приоритетны?
-Клиент: Важно уложиться в бюджет и получить первую партию на следующей неделе.
-
-3. Презентация:
-Менеджер: Под задачу подходит [позиция]: даёт нужную маржу, проходит входной контроль и отгружается в срок.
-
-4. Возражения:
-Клиент: Цена выше прошлой закупки.
-Менеджер: За счёт фиксированного резерва экономите на логистике и возвратах, а от [N] шт. действует спецпрайс.
-
-5. Предварительная сделка:
-Менеджер: Фиксируем резерв на [объём] по [сумма] до завтра 15:00 и отправляем счёт. Подходит?
-Клиент: Да, отправляйте.</pre>
+    <pre id="t-dlg"></pre>
   </div>
 
   <div class="card">
-    <div class="card-head">
-      <strong>Задание 4. Матрица мероприятий (А4, 10 пунктов)</strong>
+    <div class="head">
+      <strong>Лист 4 — Матрица мероприятий (10 пунктов)</strong>
       <div>
-        <button class="btn" onclick="copyText('d4')">Копировать</button>
-        <button class="btn" onclick="dlRtf('Задание_4_Матрица.rtf', 'd4')">Скачать .rtf (А4)</button>
+        <button class="btn" onclick="copyEl('t-mat')">Копировать</button>
+        <button class="btn" onclick="dlRtf('Matrix_A4.rtf', 't-mat')">Скачать .rtf</button>
       </div>
     </div>
-    <pre id="d4">МАТРИЦА МЕРОПРИЯТИЙ ПО УВЕЛИЧЕНИЮ ПРОДАЖ
-
-1. Сегментация базы (ABC/RFM) | 1–3 день | Менеджер CRM | Рост повторных заказов на 10–15%.
-2. Обновление КП и прайса | 2–4 день | Маркетолог | Рост конверсии КП на 5–8%.
-3. Скрипты допродаж | 3–6 день | РОП | Рост среднего чека на 10–14%.
-4. Пакетные предложения | 1–2 нед. | Категорийный менеджер | Ускорение оборачиваемости.
-5. Реактивация «спящих» | 2–3 нед. | Менеджеры продаж | Возврат 8–12% клиентов.
-6. Контроль звонков и SLA | Еженедельно | Супервайзер | Снижение потерь лидов.
-7. Выкладка и POS-материалы | 1–2 нед. | Мерчандайзер | Рост импульсных продаж.
-8. Условия для постоянных | 2–4 нед. | Руководитель отдела | Удержание базы.
-9. Опрос CSAT | Постоянно | Отдел сервиса | Снижение жалоб, рост NPS.
-10. Аналитика отказов | По пятницам | Аналитик / РОП | Коррекция оффера и маржи.</pre>
+    <pre id="t-mat"></pre>
   </div>
 </div>
+
+<div id="sec-q" class="hidden"></div>
 
 <script>
-const questions = [
-  [1, "Клиентоориентированность: сущность, основные принципы.", "Подход, при котором прибыль строится через решение задач клиента. Принципы: фокус на выгоде покупателя, единые стандарты сервиса, персонализация, работа с обратной связью."],
-  [2, "Потребительская лояльность: сущность, основные виды.", "Готовность повторно покупать и рекомендовать бренд. Виды: поведенческая, эмоциональная, когнитивная."],
-  [3, "Факторы, оказывающие влияние на формирование потребительской лояльности.", "Качество товара, цена, скорость и вежливость сервиса, удобство покупки/возврата, гарантии и репутация."],
-  [4, "Формирование и актуализация клиентской базы.", "Сбор контактов и истории сделок с согласия клиента, чистка дублей, обновление статусов, сегментов и сумм."],
-  [5, "Системы управления клиентской базой.", "CRM-системы и таблицы учёта с карточками клиентов, историей контактов, КП, счетами и задачами."],
-  [6, "Использование клиентоориентированных технологий.", "CRM-аналитика, сегментированные рассылки, омниканальность, бонусы, быстрый возврат и постпродажный контакт."],
-  [7, "Планирование исходящих телефонных звонков, встреч, переговоров.", "Выбор сегмента и ЛПР, цель контакта, тайминг, аргументы и запасной следующий шаг."],
-  [8, "Составление плана, разработка структуры телефонных звонков, встреч, переговоров.", "Приветствие -> выявление потребностей -> презентация выгод -> работа с возражениями -> договорённость."],
-  [9, "Программы лояльности торговой организации и разработка предложений по её совершенствованию на основе принципов клиентоориентированности.", "Бонусы, кэшбэк, статусы и привилегии; улучшаются за счёт простых правил, реальной выгоды и персонализации."],
-  [10, "Методики выявления потребностей клиентов.", "Открытые и уточняющие вопросы, SPIN, анализ прошлых покупок и наблюдение за использованием."],
-  [11, "Методы планирования продаж.", "От факта и трендов, от целевой маржи, по воронке и сценарное планирование с учётом сезона."],
-  [12, "Установление контактов с поставщиками и клиентами.", "Анализ контрагента, выход на ЛПР, краткий оффер и перевод в проверку условий или встречу."],
-  [13, "Подготовка коммерческих предложений.", "Заголовок с выгодой, лид под задачу, состав решения, цена/сроки, гарантии и чёткий CTA."],
-  [14, "Технологии холодных продаж.", "Сегментация, триггер, короткий скрипт без давления и цель первого звонка — согласовать следующий шаг."],
-  [15, "Оценка эффективности планировочного решения магазина.", "Потоки покупателей, отсутствие «мёртвых зон», доля импульсных покупок и выручка/прибыль на кв. м."],
-  [16, "Мерчандайзинговый подход к выкладке товара.", "Логика спроса и маржи: уровень глаз, фейсинг, ценники, кросс-выкладка и контроль остатков."],
-  [17, "Мерчандайзинг торгового пространства.", "Зонирование, навигация, свет, звук и входная группа для удержания внимания и маршрута."],
-  [18, "Формирование программы мерчандайзинга.", "Планограммы, промо-зоны, графики пополнения, фотоотчёты и KPI (out-of-stock, оборачиваемость)."],
-  [19, "Формулировка ценностей товара.", "Перевод характеристик в выгоды: экономия времени/денег, надёжность, безопасность, статус."],
-  [20, "Составление плана собственных продаж.", "Декомпозиция цели на звонки, встречи, КП, конверсию и средний чек по неделям и дням."],
-  [21, "Использование интернет-вещей.", "RFID, умные полки, электронные ценники, датчики трафика и контроля хранения."],
-  [22, "Оформление витрин и выставок.", "Единый акцент, читаемый оффер, чистая композиция, свет и соответствие сезону/акции."],
-  [23, "Организация и осуществление продажи потребительских товаров.", "Подготовка зала и кассы, подбор товара, расчёт, чек/документы, проверка комплектности."],
-  [24, "Технологии продаж потребительских товаров.", "Консультативные продажи, cross/up-sell, омниканальность и работа с возражениями."],
-  [25, "Презентация потребительских товаров.", "Демонстрация под задачу клиента с акцентом на 2–3 ключевые выгоды и факты."],
-  [26, "Контроль соблюдения стандартов работы магазина.", "Чек-листы, обходы, фотоаудиты, «тайный покупатель» и корректирующие действия."],
-  [27, "Порядок ведения претензионной работы.", "Приём и регистрация, проверка фактов/экспертиза, ответ в срок по закону и фиксация решения."],
-  [28, "Продажа дополнительных услуг.", "Доставка, установка, настройка, расширенная гарантия и сервис как продолжение покупки."],
-  [29, "Методы сегментирования рынка.", "Географическое, демографическое, психографическое, поведенческое сегментирование и RFM."],
-  [30, "Методы стимулирования продаж.", "Скидки, промокоды, бандлы, рассрочка, подарки за объём, трейд-ин и акции."],
-  [31, "Контроль продаж.", "Мониторинг воронки, планов, скидочной дисциплины, дебиторки и качества сделок."],
-  [32, "Аналитика продаж.", "Выручка, валовая маржа, средний чек, конверсия, LTV, оборачиваемость и причины отклонений."],
-  [33, "Организация послепродажного обслуживания.", "Онбординг, гарантия, напоминания о ТО/расходниках и проверка результата у клиента."],
-  [34, "Консультационно-информационное сопровождение клиентов.", "Инструкции, статусы отгрузок, подбор совместимых позиций и уведомления об изменениях."],
-  [35, "Уровень удовлетворённости качеством торговых услуг.", "Оценка соответствия сервиса ожиданиям (CSAT, NPS, жалобы) для корректировки процессов."]
+const clients = [
+  ["Смирнов А. В.", "+7 (912) 345-67-89", "smirnov@mail.ru", 12],
+  ["Орлова Е. С.", "+7 (922) 456-78-90", "orlova@yandex.ru", 8],
+  ["Волков Д. И.", "+7 (908) 567-89-01", "volkov@gmail.com", 20],
+  ["Морозова А. П.", "+7 (950) 678-90-12", "morozova@mail.ru", 10],
+  ["Лебедев С. Н.", "+7 (961) 789-01-23", "lebedev@yandex.ru", 15],
+  ["Соколова М. О.", "+7 (982) 890-12-34", "sokolova@gmail.com", 6],
+  ["Новиков П. А.", "+7 (904) 901-23-45", "novikov@mail.ru", 25],
+  ["Фёдорова О. Д.", "+7 (919) 012-34-56", "fedorova@yandex.ru", 9],
+  ["Кузнецов А. В.", "+7 (932) 123-45-67", "kuznetsov@gmail.com", 14],
+  ["Павлова Д. С.", "+7 (952) 234-56-78", "pavlova@mail.ru", 7]
 ];
 
-let currentTab = 'q';
+const qList = [
+  [1, "Клиентоориентированность: сущность, основные принципы.", "Подход с фокусом на задачу покупателя: выгода клиента, единый сервис, обратная связь."],
+  [2, "Потребительская лояльность: сущность, основные виды.", "Повторные покупки и рекомендации; поведенческая, эмоциональная и когнитивная."],
+  [3, "Факторы формирования потребительской лояльности.", "Цена, качество, скорость, вежливость, возвраты, гарантии и репутация."],
+  [4, "Формирование и актуализация клиентской базы.", "Сбор согласованных контактов, чистка дублей, обновление сумм и статусов."],
+  [5, "Системы управления клиентской базой.", "CRM и таблицы с историей заказов, КП, задач и напоминаний."],
+  [6, "Использование клиентоориентированных технологий.", "Персональные акции, бонусы, омниканальность и постпродажный контакт."],
+  [7, "Планирование исходящих звонков, встреч, переговоров.", "Выбор сегмента и ЛПР, цель контакта, тайминг и следующий шаг."],
+  [8, "Структура звонков, встреч, переговоров.", "Приветствие -> потребность -> презентация -> возражения -> договорённость."],
+  [9, "Программы лояльности и их совершенствование.", "Бонусы, кэшбэк, уровни; улучшение за счёт прозрачности и выгоды."],
+  [10, "Методики выявления потребностей.", "Открытые/уточняющие вопросы, SPIN, история покупок и наблюдение."],
+  [11, "Методы планирования продаж.", "От факта, от маржи, по воронке и сценарно с учётом сезона."],
+  [12, "Установление контактов с поставщиками и клиентами.", "Проверка ЛПР, короткий оффер и фиксация следующего шага."],
+  [13, "Подготовка коммерческих предложений.", "Заголовок, лид, цена/условия, гарантии и чёткий CTA."],
+  [14, "Технологии холодных продаж.", "Сегментация, повод, короткий скрипт без давления, цель — встреча/КП."],
+  [15, "Оценка эффективности планировки магазина.", "Потоки, импульсные продажи, отсутствие пустых зон, выручка на кв. м."],
+  [16, "Мерчандайзинговый подход к выкладке.", "Уровень глаз, фейсинг, ценники, кросс-выкладка и остатки."],
+  [17, "Мерчандайзинг торгового пространства.", "Зонирование, навигация, свет, звук и маршрут покупателя."],
+  [18, "Формирование программы мерчандайзинга.", "Планограммы, промо-зоны, графики пополнения, фотоотчёты и KPI."],
+  [19, "Формулировка ценностей товара.", "Перевод характеристик в выгоды: экономия, надёжность, скорость."],
+  [20, "План собственных продаж.", "Декомпозиция цели на звонки, встречи, конверсию и средний чек."],
+  [21, "Использование интернет-вещей.", "RFID, умные полки, электронные ценники, датчики трафика."],
+  [22, "Оформление витрин и выставок.", "Единый акцент, читаемый оффер, свет и чистая композиция."],
+  [23, "Организация продажи потребительских товаров.", "Подготовка зала/кассы, подбор, расчёт, чек и комплектность."],
+  [24, "Технологии продаж потребительских товаров.", "Консультация, cross/up-sell, омниканальность и работа с возражениями."],
+  [25, "Презентация потребительских товаров.", "Демонстрация под задачу с акцентом на 2–3 выгоды."],
+  [26, "Контроль стандартов работы магазина.", "Чек-листы, обходы, фотоаудиты, тайный покупатель и правки."],
+  [27, "Порядок ведения претензионной работы.", "Регистрация, проверка фактов, ответ в срок и фиксация решения."],
+  [28, "Продажа дополнительных услуг.", "Доставка, упаковка, гарантия и сервис как продолжение заказа."],
+  [29, "Методы сегментирования рынка.", "Гео, демография, психография, поведение и RFM."],
+  [30, "Методы стимулирования продаж.", "Скидки, промокоды, бандлы, рассрочка и акции."],
+  [31, "Контроль продаж.", "Воронка, планы, скидочная дисциплина и качество сделок."],
+  [32, "Аналитика продаж.", "Выручка, маржа, средний чек, конверсия, LTV и остатки."],
+  [33, "Послепродажное обслуживание.", "Онбординг, гарантия, напоминания о пополнении и опрос."],
+  [34, "Консультационно-информационное сопровождение.", "Инструкции, статусы отгрузок, подбор совместимых позиций."],
+  [35, "Уровень удовлетворённости торговых услуг.", "CSAT, NPS и индекс жалоб для улучшения процессов."]
+];
 
-function switchTab(tab) {
-  currentTab = tab;
-  document.getElementById('t-q').classList.toggle('active', tab === 'q');
-  document.getElementById('t-p').classList.toggle('active', tab === 'p');
-  document.getElementById('view-q').classList.toggle('hidden', tab !== 'q');
-  document.getElementById('view-p').classList.toggle('hidden', tab !== 'p');
-  runFilter();
+function syncAll() {
+  const item = document.getElementById('pItem').value.trim() || 'товары';
+  const price = Math.max(0, Number(document.getElementById('pPrice').value) || 0);
+  const disc = Math.min(90, Math.max(0, Number(document.getElementById('pDisc').value) || 0));
+  const city = document.getElementById('pCity').value.trim() || 'город';
+  const discPrice = Math.round(price * (1 - disc / 100));
+
+  let total = 0;
+  const rows = clients.map((c, i) => {
+    const sum = c[3] * price;
+    total += sum;
+    return `<tr><td>${i+1}</td><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td>${c[3]}</td><td>${sum}</td></tr>`;
+  }).join('');
+  document.getElementById('tbl').innerHTML =
+    `<thead><tr><th>№</th><th>ФИО</th><th>Телефон</th><th>E-mail</th><th>Кол-во</th><th>Сумма, руб.</th></tr></thead>` +
+    `<tbody>${rows}<tr><td colspan="5"><b>Итого</b></td><td><b>${total}</b></td></tr></tbody>`;
+
+  document.getElementById('t-kp').textContent =
+`КОММЕРЧЕСКОЕ ПРЕДЛОЖЕНИЕ (${city})
+Заголовок: ${item} — от ${price} руб./шт. (спеццена ${discPrice} руб./шт. при скидке ${disc}%).
+Лид: Закрывает задачи опта и розницы в ${city}: стабильные остатки, быстрая отгрузка.
+Цена: Базовая — ${price} руб., со скидкой ${disc}% — ${discPrice} руб.
+CTA: Подтвердите заказ до конца дня для фиксации цены.`;
+
+  document.getElementById('t-dlg').textContent =
+`ДИАЛОГ ТЕЛЕФОННОГО РАЗГОВОРА
+1. Приветствие: Добрый день! Актуальное предложение по позиции "${item}" (${city}).
+2. Потребность: Какой объём нужен на старт и важна ли скидка ${disc}%?
+3. Презентация: Отгружаем партию по ${price} руб., при объёме — ${discPrice} руб.
+4. Возражение: Если дорого — фиксируем тестовую партию и пересчитываем маржу.
+5. Сделка: Ставим резерв и отправляем счёт на согласование.`;
+
+  const acts = [
+    ["Сегментация базы", "1–2 дн.", "Менеджер", "+10% повторных заказов"],
+    ["Обновление КП", "2–3 дн.", "Маркетолог", "+5% конверсии"],
+    ["Скрипт допродаж", "3–5 дн.", "РОП", "+12% среднего чека"],
+    ["Набор со скидкой " + disc + "%", "1 нед.", "Закупщик", "Рост объёма партии"],
+    ["Прозвон базы", "2 нед.", "Отдел продаж", "Возврат клиентов"],
+    ["Контроль SLA", "Еженедельно", "Супервайзер", "Меньше отказов"],
+    ["Витрина и ценники", "1 нед.", "Мерчандайзер", "+импульс"],
+    ["Бонус за объём", "2 нед.", "Руководитель", "Удержание"],
+    ["Опрос CSAT", "Постоянно", "Сервис", "Рост NPS"],
+    ["Разбор отказов", "По пятницам", "Аналитик", "Правка оффера"]
+  ];
+  document.getElementById('t-mat').textContent =
+    acts.map((a, i) => `${i+1}. ${a[0]} | ${a[1]} | ${a[2]} | ${a[3]}`).join('\n');
 }
 
-function renderQuestions(list) {
-  document.getElementById('view-q').innerHTML = list.map(([n, q, a]) =>
-    `<div class="q"><div class="num">${n}. ${q}</div><div class="ans">${a}</div></div>`
+function setTab(t) {
+  document.getElementById('tab-p').classList.toggle('active', t === 'p');
+  document.getElementById('tab-q').classList.toggle('active', t === 'q');
+  document.getElementById('sec-p').classList.toggle('hidden', t !== 'p');
+  document.getElementById('sec-q').classList.toggle('hidden', t !== 'q');
+}
+
+function copyEl(id) { navigator.clipboard?.writeText(document.getElementById(id).textContent); }
+function copyTbl() {
+  const txt = [...document.querySelectorAll('#tbl tr')].map(r => [...r.children].map(c => c.innerText).join('\t')).join('\n');
+  navigator.clipboard?.writeText(txt);
+}
+
+function dlRtf(name, id) {
+  const raw = document.getElementById(id).textContent.replace(/\r\n/g, '\n');
+  const esc = [...raw].map(ch => ch === '\n' ? '\\par\n' : ch.charCodeAt(0) > 127 ? `\\u${ch.charCodeAt(0)}?` : ch).join('');
+  const rtf = `{\\rtf1\\ansi\\paperw11906\\paperh16838\\margl1134\\margr1134\\margt1134\\margb1134 ${esc}}`;
+  saveBlob(new Blob([rtf], { type: 'application/rtf' }), name);
+}
+
+function dlXls() {
+  const rows = [...document.querySelectorAll('#tbl tr')].map(r =>
+    '<Row>' + [...r.children].map(c => `<Cell><Data ss:Type="String">${c.innerText.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</Data></Cell>`).join('') + '</Row>'
   ).join('');
+  const xml = `<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Base"><Table>${rows}</Table></Worksheet></Workbook>`;
+  saveBlob(new Blob([xml], { type: 'application/vnd.ms-excel' }), 'Client_Base.xls');
 }
 
-function runFilter() {
-  const v = document.getElementById('s').value.trim().toLowerCase();
-  if (currentTab === 'q') {
-    renderQuestions(!v ? questions : questions.filter(([n, q, a]) => `${n} ${q} ${a}`.toLowerCase().includes(v)));
-  } else {
-    document.querySelectorAll('#view-p .card').forEach(card => {
-      card.style.display = card.innerText.toLowerCase().includes(v) ? '' : 'none';
-    });
-  }
-}
-
-function copyText(id) {
-  navigator.clipboard?.writeText(document.getElementById(id).innerText);
-}
-
-function copyTable() {
-  const rows = [...document.querySelectorAll('#tbl-clients tr')].map(tr =>
-    [...tr.children].map(td => td.innerText).join('\t')
-  ).join('\n');
-  navigator.clipboard?.writeText(rows);
-}
-
-function escapeRtf(str) {
-  return [...str].map(ch => {
-    const code = ch.charCodeAt(0);
-    if (ch === '\n') return '\\par\n';
-    if (ch === '\\' || ch === '{' || ch === '}') return '\\' + ch;
-    if (code > 127) return '\\u' + code + '?';
-    return ch;
-  }).join('');
-}
-
-function dlRtf(filename, id) {
-  const text = document.getElementById(id).innerText.replace(/\r\n/g, '\n');
-  const rtf = `{\\rtf1\\ansi\\ansicpg1251\\deff0\\paperw11906\\paperh16838\\margl1134\\margr1134\\margt1134\\margb1134{\\fonttbl{\\f0\\fnil\\fcharset204 Times New Roman;}}\\f0\\fs24 ${escapeRtf(text)}}`;
-  const blob = new Blob([rtf], { type: 'application/rtf' });
+function saveBlob(blob, name) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = filename;
+  a.download = name;
   a.click();
   URL.revokeObjectURL(a.href);
 }
 
-function dlXls(filename) {
-  const rows = [...document.querySelectorAll('#tbl-clients tr')];
-  const xmlRows = rows.map((tr, idx) => {
-    const cells = [...tr.children].map((td, cIdx) => {
-      const val = td.innerText.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const isNum = idx > 0 && (cIdx === 0 || cIdx === 4);
-      return `<Cell><Data ss:Type="${isNum ? 'Number' : 'String'}">${val}</Data></Cell>`;
-    }).join('');
-    return `<Row>${cells}</Row>`;
-  }).join('');
-  const sumRow = `<Row><Cell/><Cell/><Cell/><Cell><Data ss:Type="String">Итого</Data></Cell><Cell ss:Formula="=SUM(R[-10]C:R[-1]C)"><Data ss:Type="Number">0</Data></Cell></Row>`;
-  const xml = `<?xml version="1.0"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
-<Worksheet ss:Name="Клиентская база"><Table>${xmlRows}${sumRow}</Table></Worksheet></Workbook>`;
-  const blob = new Blob([xml], { type: 'application/vnd.ms-excel' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-
-renderQuestions(questions);
+document.getElementById('sec-q').innerHTML = qList.map(([n, q, a]) =>
+  `<div class="q"><b>${n}. ${q}</b><div>${a}</div></div>`
+).join('');
+syncAll();
 </script>
 </body>
 </html>
